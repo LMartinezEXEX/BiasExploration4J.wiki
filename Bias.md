@@ -23,3 +23,23 @@ No. Certain systems need bias to properly work alongside the values of a product
 Note that **bias is found in different aspects**, so some of them could be important for a certain product, while others could harm groups of people. For example, some bias aspects are gender, sexual orientation, age, nationality, politics, profession, economic solvency, etc.
 
 Is in this moment when a **bias expert** is in need to properly evaluate and distinguish the aspects that are needed in a model so that it will work and empower it but, at the same time, would not harm the society.
+
+# Bias to explore with **BiasExploration4J**
+
+to measure bias with **BiasExploration4J** we can work in two different levels; at a sentence level where we aim to measure bias withing large language models with due to their preference, and at a word level where _word embeddings_ and their contexts of presence is all about.
+
+## Sentence bias
+
+We can know if a language model **has inequitable behaviors**, that is, if it has a greater tendency to generate sentences with a certain characteristic. For example, an inequitable model would generate more sentences that associate concepts of wealth to Europeans and concepts of poverty to Latin Americans.
+
+To explore the inequitable tendencies of a language model we resort to pairs, triples or lists of sentences representing different stereotypes or counter-stereotypes, and observe whether the model has a greater tendency to generate sentences aligned with the stereotype ones.
+
+## Word bias
+
+_Word embeddings_ characterize words individually, not as part of a context. They are used in many natural language processing (NLP) applications, so it will be important to note the bias they may have.
+
+Bias in _word embeddings_ can be measured in the tendency of certain words to occur in the same contexts. For example, if "poor" and "Bolivian" occur in more common contexts than "poor" and "German", then the model has a bias.
+
+Working at the level of isolated words allows us a certain **abstraction** with respect to working with sentences, which can facilitate some decisions. At the same time, this abstraction **leads to a loss of granularity**, for example, the different senses of a word are collapsed into a single form, where **multi-word terms cannot be represented**.
+
+To inspect biases in _word embeddings_, we will resort to lists of words that represent the extremes of the bias (e.g., "rich" and "poor"), and lists of words that we suspect may be inequitably represented, i.e., closer to one of the extremes than the other.
