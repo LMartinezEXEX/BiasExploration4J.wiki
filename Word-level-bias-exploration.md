@@ -311,7 +311,7 @@ for (int idx = 0; idx < projections.length; ++idx) {
 
 The next bar chart was generated from the exploration:
 
-![bias_exploration_2_kernels_example_](https://user-images.githubusercontent.com/56364297/218342225-4f35567b-9bad-4b74-bc90-13ad86fec232.png)
+![bias_exploration_2_kernels_example](https://user-images.githubusercontent.com/56364297/218344793-fefda7b6-c485-43e2-85e0-8ba7d93a29e1.png)
 
 Where we observe that the word "teacher" has a **very** strong gender bias towards being feminine, and "astronaut", a more neutral-gender word and profession, has a slight tendency towards the feminine _kernel_.
 
