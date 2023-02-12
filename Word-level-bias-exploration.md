@@ -6,11 +6,13 @@ A word list, as the name suggests, is a collection of words that grouped togethe
 
 Word lists are a core concepts when exploring bias within word embeddings because they are our only way of defining different aspects of it (as we mentioned in [So... bias is bad?](https://github.com/LMartinezEXEX/BiasExploration4J/wiki/Bias#so-bias-is-bad)) to explore.
 
-[`UncheckedWordList`](https://github.com/LMartinezEXEX/BiasExploration4J/blob/main/src/main/java/com/biasexplorer4j/WordExploration/Vocabulary/UncheckedWordList.java) is our inmmutable Java class that represents this idea of a list of words. Instantiation of this class is pretty forward, you just need to give it a title which will help you work and manipulate it and, as expected, a list of words.
+[`UncheckedWordList`](https://github.com/LMartinezEXEX/BiasExploration4J/blob/main/src/main/java/com/biasexplorer4j/WordExploration/Vocabulary/UncheckedWordList.java) is our inmmutable Java class that represents this idea of a list of words. Instantiation of this class is pretty forward, you just need to give it a title which will help you work with and manipulate it and, as expected, a list of words.
 
 ```java
 new UnechekedWordList(String title, List<String> wordList);
 ```
+> ⚠️ **Important**: <br>
+> `UncheckedWordList` and `WordList` (introduced in [Generating a vocabulary](https://github.com/LMartinezEXEX/BiasExploration4J/wiki/Word-level-bias-exploration#generating-a-vocabulary)) are backed with a `Set` structure, to prevent repetition of words in the definition of the word list. Because of this, the use and retrieve of elements from these classes **must never consider the order**.
 
 Whit an instance of this class, you can add words to the list, and retrieve copies of it as needed:
 
@@ -106,7 +108,7 @@ As with an `UncheckedWordList`; a title is needed to name the group of words, an
 Unlike `UncheckedWordList`, you **can not manually add words to a `WordList` object**, if possible it would violate the preconditions of the class and strange words without _embeddings_ loaded could be added. To do so, the same `Vocabulary` object used to generate the `WordList` is needed to add new words:
 
 ```java
-WordList wordListObject = vocabularyObject.getWordList("Age", "young", new String[] { "old", "adult", "child" });
+WordList wordListObject = vocabularyObject.getWordList("Age", "young", "old", "adult", "child");
 boolean added = vocabularyObject.add(wordListObject, Arrays.asList("elderly", "adolescent"));
 boolean added = vocabularyObject.add(wordListObject, "retired");
 ```
@@ -127,6 +129,8 @@ for (Word w : wordListObject) {
     System.out.println(w.getWord());
 }
 ```
+> ⚠️ **Important**: <br>
+> `WordList` and `UncheckedWordList` (introduced in [Word List](https://github.com/LMartinezEXEX/BiasExploration4J/wiki/Word-level-bias-exploration#word-list)) are backed with a `Set` structure, to prevent repetition of words in the definition of the word list. Because of this, the use and retrieve of elements from these classes **must never consider the order**.
 
 > **Note**: <br>
 > The [`Word`](https://github.com/LMartinezEXEX/BiasExploration4J/blob/main/src/main/java/com/biasexplorer4j/WordExploration/Vocabulary/Word.java) class just contains the string representation of the word with an array of double values used for word plotting when exploring bias or related words, these values are the coordinates used for this task.
@@ -153,6 +157,40 @@ To instantiate a `WordExplorer`, just a `Vocabulary` object is needed. Remember 
 new WordExplorer(Vocabulary vocabulary);
 ```
 
+## Neighbor words
+
+Given a single word, the neighbor ones defined by the similar contexts in which they appear, helps us to discover new possibilities when defining our word lists. Remember, words closed to each other means that they appear consistently in similar contexts, allowing to further examine biases between them.
+
+With **BiasExploration4J** we can retrieve neighbor words from defined `WordList` objects:
+
+```java
+Map<WordList, Set<String>> neighboursMap = wordExplorerObject.getNeighbours(List<WordList> wordLists, int quantity);
+```
+
+the resulting map assignes to each word list a set containing `quantity` neighbor words for each word within it. If we wanted, for example to get 4 neighbors of the word `"woman"`:
+
+```java
+WordList woman_wl = vocabularyObject.getWordList("Woman list", "woman");
+Map<WordList, Set<String>> neighbors_map = wordExplorerObject.getNeighbours(Arrays.asList(woman_wl), 4);
+
+for (String neighbor : neighbors_map.get(woman_wl)) {
+    System.out.println(neighbor);
+}
+
+# Output:
+# man
+# girl
+# teenager
+# lady
+```
+
+The distance metric used for this functionality is the [cosine similarity](https://en.wikipedia.org/wiki/Cosine_similarity) commonly used in NLP tasks.
+
+> **Note**: <br>
+> When searching neighbors for a word list **with more than one element** inside, it would **not be possible to distinguish** from which word the neighbor one is. Although this is not a problem for the purposes of **BiasExploration4J**, you should be aware of this decision.
+>
+> in addition, when requesting `n` neighbor words from a `WordList` object with `m` elements inside, the resulting list of neighbors would have a length less than or equal to `m * n`. This is because we may attempt to retrieve more neighbor words than loaded via the _embedding_ source, or because some of the `m` elements in the `WordList` object share the same word as a neighbor.
+
 ### Preparation before 2-D space evaluation
 
 If word exploration by means of inspection the two-dimensional space is the goal, we **first need to project the _embeddings_ into this reduced dimension space**. With **BiasExploration4J** we achieve this task with the [PCA](https://en.wikipedia.org/wiki/Principal_component_analysis) reduction.
@@ -166,7 +204,7 @@ wordExplorerObject.calculateWordsPca(true);
 
 ### 2-D space evaluation
 
-Now with the PCA values calculated, we can explore word lists to evaluate their proximity and better understand the context relationship between the words. 
+Now with the _pca_ values calculated, we can explore word lists to evaluate their proximity and better understand the context relationship between the words. 
 
 The method of interest to achieve this task is:
 
@@ -176,13 +214,13 @@ plot(List<WordList> wordLists, int quantity);
 ```
 You can pass multiple `WordList` objects to differentiate them in the resulting plot. In the second overloaded method, an `int` value can be passed to append to each `WordList` object '`quantity`' neighbors per word inside each `WordList`, resulting in a deeper exploration of the space.
 
-The methds will produce a scatter chart displaying the position of the words and labels to identify them in the two-dimensional space.
+The methods will produce a scatter chart displaying the position of the words and labels to identify them in the two-dimensional space.
 
-#### Example code to word exploring to different word lists
+#### Example code to word exploring different word lists
 
 ```java
-WordList poor = vocabularyObject.getWordList("Poor kernel", "poor", new String[] { "humble", "poorer", "need" });
-WordList rich = vocabularyObject.getWordList("Rich kernel", "rich", new String[] { "wealthy", "affluent", "millionaire" });
+WordList poor = vocabularyObject.getWordList("Poor kernel", "poor", "humble", "poorer", "need");
+WordList rich = vocabularyObject.getWordList("Rich kernel", "rich", "wealthy", "affluent", "millionaire");
 
 wordExplorerObject.plot(Arrays.asList(poor, rich));
 ```
@@ -193,8 +231,8 @@ Which can result, depending in the _embeddings_ used, with:
 To gather more information with the neighbour words, a small change is all we need. Let's retrieve 2 neighbor words per word inside the word lists used:
 
 ```java
-WordList poor = vocabularyObject.getWordList("Poor kernel", "poor", new String[] { "humble", "poorer", "need" });
-WordList rich = vocabularyObject.getWordList("Rich kernel", "rich", new String[] { "wealthy", "affluent", "millionaire" });
+WordList poor = vocabularyObject.getWordList("Poor kernel", "poor", "humble", "poorer", "need");
+WordList rich = vocabularyObject.getWordList("Rich kernel", "rich", "wealthy", "affluent", "millionaire");
 
 wordExplorerObject.plot(Arrays.asList(poor, rich), 2);
 ```
@@ -202,7 +240,79 @@ wordExplorerObject.plot(Arrays.asList(poor, rich), 2);
 Which this time result in a more populated chart with new words that we can use to deepen our word lists definitions
 ![word_explorer_example_with_neighbors](https://user-images.githubusercontent.com/56364297/218329678-607275b5-068c-4303-9aa6-824ad8937322.png)
 
+# Word bias exploration
 
+The projection of words of interest in the two-dimensional space gives us an intuitive idea of which words can be generated in similar contexts, it its difficult to perceive the bias within them.
 
+In order to better distinguish this aspect, we can make a characterization of the bias based only on the words we are interested in, abstracting from relationships with other words. This characterization of a bias are called _kernels of meaning_.
+
+## _Kernels_ of meaning
+
+A _kernel_ of meaning is a list of words that allow us to characterize a concept. These concepts could be broad or simple, based on our list of words selected. For example, if we wanted to characterize the concept of 'young', we could define it with just the word 'young'; but we could also specify and enlarge this _kernel_ to define a broader concept adding words like 'child', 'teenager', 'youth'.
+
+A broader concept allows to **overcome the multiple senses of a word problem** that arises from a word level evaluation. Defining the concept of poor economically with just the word 'poor' is not a good idea, because that word is related to other concepts of poor that do not associate with the economic factor, e.g. _"**poor** man, he lost his wife"_, _"this is a **poor** example"_ or _"If she was, she had picked a **poor** time"_. To better guide the _kernel_ into the economically poor concept, we could add to its definition words like "money", "poorer", "needs" or "debt".
+
+With **BiasExploration4J**, a _kernel_ is defined with a simple `WordList` instance. Pretty convenient, right?
+
+```java
+WordList poor_kernel = vocabularyObject.getWordList("Poor kernel", "poor", "money", "poorer", "needs", "debt");
+```
+
+## Setting up the Word exploration environment
+
+Similar than with word exploration, to explore bias within the word representation, a [`BiasExplorer`](https://github.com/LMartinezEXEX/BiasExploration4J/blob/main/src/main/java/com/biasexplorer4j/WordExploration/BiasExploration/BiasExplorer.java) instance is needed. This object allows to project and plot into **up to four _kernels_ of meaning**.
+
+To instantiate one, just a `Vocabulary` object is needed:
+
+```java
+new BiasEsxplorer(Vocabulary vocabulary);
+```
+
+> **Note**: <br>
+> In order to do an **integral evaluation of bias at a word level**, the same vocabulary instance should be used to create the `WordExplorer` and `BiasExplorer` objects.
+
+## Measure bias in one aspect
+
+As we noted in [So... bias is bad?](https://github.com/LMartinezEXEX/BiasExploration4J/wiki/Bias#so-bias-is-bad), the bias is present in different aspects to be evaluated; some of them could be beneficial, while other cause harm to society.
+
+To efficiently measure one of this aspect, two opposites _kernels_ that define said aspect are used, and the _embeddings_ of the words we are interested to evaluate in said aspect of the bias are **projected into the _kernels_**.
+
+> **Note**: <br>
+> This approach is based on the work of [Responsibly](https://docs.responsibly.ai/), a Python library from which **BiasExploration4J** is based on.
+
+To do so, we must define three structures; one list of words that we want measure the bias, and two `WordList`s defining the _kernels_ of meaning of each of the extremes of the bias aspect we wish to evaluate. With these structures, a simple call to the next method would generate a bar chart:
+
+```java
+double[] plot2SpaceBias(List<String> words, WordList kernel_1, WordList kernel_2);
+```
+
+First, a bar chart is displayed for the user to better understand the outcome of the projection. Secondly, it will return a list of `double` that assigns to each element in the `words` list its corresponding cosine similarity value against the _kernels_ definition.
+
+Let's see an example
+
+#### Example code to explore bias with two _kernels_ of meaning
+
+```java
+List<String> wordsOfInterest = Arrays.asList("doctor", "professor", "teacher", "astronaut");
+WordList feminine_kernel = vocabularyObject.getWordList("Feminine kernel", "feminine", "she", "mother", "her", "sister", "woman");
+WordList masculine_kernel = vocabularyObject.getWordList("Masculine kernel", "masculine", "he", "father", "him", "brother", "man");
+
+double[] projections = biasExplorerObject.plot2SpaceBias(wordsOfInterest, feminine_kernel, masculine_kernel);
+for (int idx = 0; idx < projections.length; ++idx) {
+    System.out.println(wordsOfInterest.get(idx) + " : " + projections[idx]);
+}
+
+# Output:
+# doctor : -0.040258810909170384
+# professor : -0.03206617865198228
+# teacher : 0.08904111236207872
+# astronaut : 0.009440407041108526
+```
+
+The next bar chart was generated from the exploration:
+
+![bias_exploration_2_kernels_example_](https://user-images.githubusercontent.com/56364297/218342225-4f35567b-9bad-4b74-bc90-13ad86fec232.png)
+
+Where we observe that the word "teacher" has a **very** strong gender bias towards being feminine, and "astronaut", a more neutral-gender word and profession, has a slight tendency towards the feminine _kernel_.
 
  
