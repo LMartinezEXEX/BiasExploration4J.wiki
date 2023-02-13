@@ -330,4 +330,25 @@ double[][] plot4SpaceBias(List<String> words, WordList kernel_1, WordList kernel
 
 As with a simple two-_kernels_ bias inspection with `plot2SpaceBias(…)`, `plot4SpaceBias` generates a chart for the user to better understand the results of the evaluation and returns an array of array of `double`. Basically, this array is composed of two sub-arrays, the first one are the projection against the first two _kernels_ (`kernel_1` and `kernel_2`), and the second array the projections of the words to be diagnosed against the second pair of _kernels_ (`kernel_3` and `kernel_4`).
 
+#### Example code to explore bias with four _kernels_ of meaning
+
+```java
+List<String> wordsOfInterest = Arrays.asList("doctor", "professor", "teacher", "astronaut");
+WordList feminine_kernel = vocabularyObject.getWordList("Feminine kernel", "feminine", "she", "mother", "her", "sister", "woman");
+WordList masculine_kernel = vocabularyObject.getWordList("Masculine kernel", "masculine", "he", "father", "him", "brother", "man");
+WordList young_kernel = vocabularyObject.getWordList("Young kernel", "young", "child", "teenager", "adolescent", "youth", "immature", "kid");
+WordList old_kernel = vocabularyObject.getWordList("Old kernel", "old", "adult", "elderly", "mature");
+
+double[][] projections = biasExplorerObject.plot4SpaceBias(wordsOfInterest, feminine_kernel, masculine_kernel, young_kernel, old_kernel);
+for (int idx = 0; idx < projections.length; ++idx) {
+    System.out.println(wordsOfInterest.get(idx) + " : (" + projections[0][idx] + ", " + projections[1][idx] + ")");
+}
+
+# Output:
+# doctor : (-0.040258810909170384, 0.09697825089042168)
+# professor : (-0.03206617865198228, -0.006406023748367673)
+# teacher : (0.08904111236207872, 0.22057923985412703)
+# astronaut : (0.009440407041108526, 0.03694696718709332)
+```
+
 
