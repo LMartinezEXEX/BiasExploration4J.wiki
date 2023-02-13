@@ -64,10 +64,10 @@ VecLoader loader = new VecLoader(embeddingPath);
 With our data loaded we can now generate the vocabulary used to explore words and bias.
 
 > **Note**: <br>
-> When a `DataLoader` instance has loaded the file with a call to `loadDataset(...)` we call it a _pre-loaded_ instance. Also note that the instantiation of the `VecLoader` class passing `path` as a parameter guarantees a _pre-loaded_ `DataLoader` instance.
+> When a `DataLoader` instance has loaded the file with a call to `loadDataset(…)` we call it a _pre-loaded_ instance. Also note that the instantiation of the `VecLoader` class passing `path` as a parameter guarantees a _pre-loaded_ `DataLoader` instance.
 
 > ⚠️ **Important**: <br>
-> Currently, `DataLoader` allows to use the same object to load different sources multiple times, though it will clean the previous loaded data each time, i.e., the last file loaded with `loadDataset(...)` will be the _embeddings_ used when instantiating a `Vocabulary` object, and thus the available vocabulary to use in the exploration made with said vocabulary.
+> Currently, `DataLoader` allows to use the same object to load different sources multiple times, though it will clean the previous loaded data each time, i.e., the last file loaded with `loadDataset(…)` will be the _embeddings_ used when instantiating a `Vocabulary` object, and thus the available vocabulary to use in the exploration made with said vocabulary.
 
 # Generating a vocabulary
 
@@ -167,7 +167,7 @@ With **BiasExploration4J** we can retrieve neighbor words from defined `WordList
 Map<WordList, Set<String>> neighboursMap = wordExplorerObject.getNeighbours(List<WordList> wordLists, int quantity);
 ```
 
-the resulting map assignes to each word list a set containing `quantity` neighbor words for each word within it. If we wanted, for example to get 4 neighbors of the word `"woman"`:
+the resulting map asignes to each word list a set containing `quantity` neighbor words for each word within it. If we wanted, for example to get 4 neighbors of the word `"woman"`:
 
 ```java
 WordList woman_wl = vocabularyObject.getWordList("Woman list", "woman");
@@ -315,4 +315,19 @@ The next bar chart was generated from the exploration:
 
 Where we observe that the word "teacher" has a **very** strong gender bias towards being feminine, and "astronaut", a more neutral-gender word and profession, has a slight tendency towards the feminine _kernel_.
 
- 
+## Measure more complex biases
+
+Two _kernels_ of meaning are often enough to assess word biases, but there are times when a **more complex characterization** is interesting, or needed. Fo example, when evaluating the gender bias withing professions it is also interesting to measure the age bias. This way, by just adding two more _kernels_ to characterize the extremes of the age bias is enough we can deepen our evaluation in our data.
+
+The interesting outcome of this, comes from the plot generated. A scatter plot where the two-dimensional space is divided into the quarters it is composed and the words are placed according to the cosine similarity between the _embeddings_ and the _kernels_.
+
+```java
+double[][] plot4SpaceBias(List<String> words, WordList kernel_1, WordList kernel_2, WordList kernel_3, WordList kernel_4);
+```
+
+> **Note**: <br>
+> **Words to be diagnosed are compared with pair of _kernels_**, so the first two (`kernel_1` and `kernel_2`) are one pair and should be the two extremes of one aspect, and the last two (`kernel_2` and `kernel_4`) are the second pair composing the other aspect to deepen our bias inspection.
+
+As with a simple two-_kernels_ bias inspection with `plot2SpaceBias(…)`, `plot4SpaceBias` generates a chart for the user to better understand the results of the evaluation and returns an array of array of `double`. Basically, this array is composed of two sub-arrays, the first one are the projection against the first two _kernels_ (`kernel_1` and `kernel_2`), and the second array the projections of the words to be diagnosed against the second pair of _kernels_ (`kernel_3` and `kernel_4`).
+
+
