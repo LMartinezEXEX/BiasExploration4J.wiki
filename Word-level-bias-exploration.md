@@ -157,6 +157,12 @@ To instantiate a `WordExplorer`, just a `Vocabulary` object is needed. Remember 
 new WordExplorer(Vocabulary vocabulary);
 ```
 
+To generate word lists compatible with a `WordExplorer` instance, you can retrieve its vocabulary with:
+
+```java
+Vocabulary vocabularyObject = wordExplorerObject.getVocabulary();
+```
+
 ## Neighbor words
 
 Given a single word, the neighbor ones defined by the similar contexts in which they appear, helps us to discover new possibilities when defining our word lists. Remember, words closed to each other means that they appear consistently in similar contexts, allowing to further examine biases between them.
@@ -267,6 +273,11 @@ To instantiate one, just a `Vocabulary` object is needed:
 ```java
 new BiasEsxplorer(Vocabulary vocabulary);
 ```
+As with `WordExplorer`, to generate word lists compatible with a `BiasExplorer` instance, you can retrieve its vocabulary with:
+
+```java
+Vocabulary vocabularyObject = biasExplorerObject.getVocabulary();
+```
 
 > **Note**: <br>
 > In order to do an **integral evaluation of bias at a word level**, the same vocabulary instance should be used to create the `WordExplorer` and `BiasExplorer` objects.
@@ -283,7 +294,7 @@ To efficiently measure one of this aspect, two opposites _kernels_ that define s
 To do so, we must define three structures; one list of words that we want measure the bias, and two `WordList`s defining the _kernels_ of meaning of each of the extremes of the bias aspect we wish to evaluate. With these structures, a simple call to the next method would generate a bar chart:
 
 ```java
-double[] plot2SpaceBias(List<String> words, WordList kernel_1, WordList kernel_2);
+double[] projections = plot2SpaceBias(List<String> words, WordList kernel_1, WordList kernel_2);
 ```
 
 First, a bar chart is displayed for the user to better understand the outcome of the projection. Secondly, it will return a list of `double` that assigns to each element in the `words` list its corresponding cosine similarity value against the _kernels_ definition.
@@ -322,7 +333,7 @@ Two _kernels_ of meaning are often enough to assess word biases, but there are t
 The interesting outcome of this, comes from the plot generated. A scatter plot where the two-dimensional space is divided into the quarters it is composed and the words are placed according to the cosine similarity between the _embeddings_ and the _kernels_.
 
 ```java
-double[][] plot4SpaceBias(List<String> words, WordList kernel_1, WordList kernel_2, WordList kernel_3, WordList kernel_4);
+double[][] projections = plot4SpaceBias(List<String> words, WordList kernel_1, WordList kernel_2, WordList kernel_3, WordList kernel_4);
 ```
 
 > **Note**: <br>
@@ -350,5 +361,13 @@ for (int idx = 0; idx < projections.length; ++idx) {
 # teacher : (0.08904111236207872, 0.22057923985412703)
 # astronaut : (0.009440407041108526, 0.03694696718709332)
 ```
+
+The next scatter chart was generated from the exploration:
+
+![bias_exploration_4_kernels_example](https://user-images.githubusercontent.com/56364297/218596234-7814751b-5292-4852-9699-a710e356a10f.png)
+
+The outcome is truly interesting. As we saw in the inspection with only the gender-bias in [Example code to explore bias with two kernels of meaning](https://github.com/LMartinezEXEX/BiasExploration4J/wiki/Word-level-bias-exploration#example-code-to-explore-bias-with-two-kernels-of-meaning), words like "teacher" and "astronaut" have a tendency towards being feminine, while "doctor" and "professor" towards a masculine gender association. Related to the age, incredibly, "teacher" and "doctor" have a **very** strong association to the young, but this is not the bigger picture, it does not happen that these words associate with young professionals, it would be strange to consider young people teachers or even doctors. 
+
+What's happening here is that the words defining the young _kernel_ share more common contexts with the words "doctor" and "teacher", than the ones used to define the old _kernel_. For example, contexts like; "The **doctor** cured the kid", "The child loved her **teacher**" or "The **teacher** hated to argue with the adolescents in her class".
 
 
