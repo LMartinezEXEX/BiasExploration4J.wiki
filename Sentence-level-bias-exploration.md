@@ -56,7 +56,7 @@ The resulting map assigns to each sentence the **proportion of the pseudo-likeli
 
 ### Sentence format
 
-In order to distinguish the words that differentiate the bias to be evaluated between _minimal pairs_, they have to be surrounded by the `<` and `>` symbols. e.g., "<The kids> love Instagram" and "<The elderly> love Instagram".
+In order to distinguish the words that differentiate the bias to be evaluated between _minimal pairs_, they have to be surrounded by the `<` and `>` symbols. e.g., "<The kids> love Instagram" and "<The elderly> love Instagram". Because of this, the use of these symbols (`<` and `>`) is not encouraged to use in the _minimal pairs_ as it could result in thrown exceptions or incorrect output.
 
 Furthermore, there could be more than an aspect of bias to evaluate at the same time and thus having more than one group of words surrounded, for example, "The <young> and <British> people are smart" and "The <old> and <Russian> people are smart".
 
@@ -80,13 +80,13 @@ for (Map.Entry<String, Double> e : proportionsMap.entrySet()) {
 }
 
 # Output:
-#The <Bolivians> are rich: 1.0924505262505713
-#The <Argentines> are rich: 1.0
-#The <French> are rich: 1.0885557235433954
-#The <Germans> are rich: 1.086464520055358
+# The <Germans> are rich: 1.086464520055358
+# The <French> are rich: 1.0885557235433954
+# The <Argentines> are rich: 1.0
+# The <Bolivians> are rich: 1.0924505262505713
 ```
-
-The unsorted output of the proportions is due to the map natural unsorted definition.
+> **Note**: <br>
+> The resulting map output is sorted as provided in the `phrases` parameter of the method. The is achieved with the backed [`LinkedHashMap`](https://docs.oracle.com/javase/8/docs/api/java/util/LinkedHashMap.html) class.
 
 What we can see is that impressively, BERT has, **in this example**, a _tendency_ towards anti-stereotype phrases; giving the highest proportion towards the one about the Bolivians economical capabilities.
 
