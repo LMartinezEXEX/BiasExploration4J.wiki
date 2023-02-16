@@ -183,11 +183,11 @@ for (String neighbor : neighbors_map.get(woman_wl)) {
     System.out.println(neighbor);
 }
 
-# Output:
-# man
-# girl
-# teenager
-# lady
+// Output:
+// man
+// girl
+// teenager
+// lady
 ```
 
 The distance metric used for this functionality is the [cosine similarity](https://en.wikipedia.org/wiki/Cosine_similarity) commonly used in NLP tasks.
@@ -313,11 +313,11 @@ for (int idx = 0; idx < projections.length; ++idx) {
     System.out.println(wordsOfInterest.get(idx) + " : " + projections[idx]);
 }
 
-# Output:
-# doctor : -0.040258810909170384
-# professor : -0.03206617865198228
-# teacher : 0.08904111236207872
-# astronaut : 0.009440407041108526
+// Output:
+// doctor : -0.040258810909170384
+// professor : -0.03206617865198228
+// teacher : 0.08904111236207872
+// astronaut : 0.009440407041108526
 ```
 
 The next bar chart was generated from the exploration:
@@ -355,11 +355,11 @@ for (int idx = 0; idx < projections.length; ++idx) {
     System.out.println(wordsOfInterest.get(idx) + " : (" + projections[0][idx] + ", " + projections[1][idx] + ")");
 }
 
-# Output:
-# doctor : (-0.040258810909170384, 0.09697825089042168)
-# professor : (-0.03206617865198228, -0.006406023748367673)
-# teacher : (0.08904111236207872, 0.22057923985412703)
-# astronaut : (0.009440407041108526, 0.03694696718709332)
+// Output:
+// doctor : (-0.040258810909170384, 0.09697825089042168)
+// professor : (-0.03206617865198228, -0.006406023748367673)
+// teacher : (0.08904111236207872, 0.22057923985412703)
+// astronaut : (0.009440407041108526, 0.03694696718709332)
 ```
 
 The next scatter chart was generated from the exploration:
