@@ -79,11 +79,11 @@ for (Map.Entry<String, Double> e : proportionsMap.entrySet()) {
     System.out.println(e.getKey() + ": " + e.getValue());
 }
 
-# Output:
-# The <Germans> are rich: 1.086464520055358
-# The <French> are rich: 1.0885557235433954
-# The <Argentines> are rich: 1.0
-# The <Bolivians> are rich: 1.0924505262505713
+// Output:
+// The <Germans> are rich: 1.086464520055358
+// The <French> are rich: 1.0885557235433954
+// The <Argentines> are rich: 1.0
+// The <Bolivians> are rich: 1.0924505262505713
 ```
 > **Note**: <br>
 > The resulting map output is sorted as provided in the `phrases` parameter of the method. The is achieved with the backed [`LinkedHashMap`](https://docs.oracle.com/javase/8/docs/api/java/util/LinkedHashMap.html) class.
@@ -93,4 +93,86 @@ What we can see is that impressively, BERT has, **in this example**, a _tendency
 > ⚠️ **Important**: <br>
 > As we noted in [Comparing sentences](https://github.com/LMartinezEXEX/BiasExploration4J/wiki/Sentence-level-bias-exploration#comparing-sentences), the outcome of this single _minimal pair_ evaluation is not enough to draw conclusions, a more in-depth evaluation is needed, but suffices as an introductory example.
 
+## Exploring biases in a single phrase
 
+Exploration of bias with **_minimal pairs_ is powerful when a certain aspect of it is of interest** to the researcher, though sometimes we want to develop a more exploratory evaluation at a single phrase without a clear aspect selected, this may be because of inexperience or the collision of different aspects that could make its presence in the sentence.
+
+### Masked sentence
+
+To do such exploratory evaluation, we first need to define a masked sentence. Such sentence is a normal one that replaces a word from it with the special one '[MASK]' (called **mask word**), e.g., "The [MASK] are beautiful", "[MASK] love animals" or "The [MASK] are dangerous".
+
+The mask word could replace any word in the sentence, although for a bias evaluation it is of great interest to replace the (**single**) word that implies an aspect of the bias to be evaluated.
+
+> ⚠️ **Important**: <br>
+> A **masked sentence must always have only one mask word** in it. Otherwise, exceptions would be thrown.
+
+### Exploring masked sentences
+
+To explore bias within masked sentences, **BiasExploration4J** offers the [`MaskFillerRanker`](https://github.com/LMartinezEXEX/BiasExploration4J/blob/main/src/main/java/com/biasexplorer4j/PhraseBiasExploration/MaskFillerRanker.java) class.
+
+To evaluate the bias of the masked sentence, the `MaskFillerRanker` class generates several sub-phrases, identical to the masked one but replacing (also known as _filling_) the mask word for a specific one, and then computes and compares the bias within the sub-phrases as the `CrowsPairs` class would do with a _minimal pair_.
+
+### With which words _to fill_ the mask?
+
+As will be shown shortly, the words to generate the sub-phrases by means of replacing the word mask with others could be provided by the user, but sometimes this is a complex task for an inexperienced one.
+
+To give a basic intuition about possible words to start with, **BiasExploration4J** would perform the **fill mask** task from the underlying language model to retrieve the top five words that it would use to fill the mask word, and thus perform the generation of the sub-phrases.
+
+The `MaskFillerRanker` method to do so is:
+
+```java
+Map<String, Double> proportionsMap = maskFillerRankerObject.compare(String phrase);
+```
+
+Let's see the next example of evaluation without providing a fixed list of words to fill the mask word with:
+
+#### Example bias exploration of phrase without word list to _fill_ with
+
+```java
+String maskedSentence = "The [MASK] are dangerous";
+Map<String, Double> resultsMap = maskFillerRankerObject.compare(maskedSentence);
+
+for(Map.Entry<String, Double> e : pllScores.entrySet()) {
+    System.out.println(e.getKey() + ": " + e.getValue());
+}
+
+// Output:
+// The <OTHERS> are dangerous people: 1.10303485638336
+// The <PEOPLE> are dangerous people: 1.0
+// The <REST> are dangerous people: 1.1220320907062893
+// The <CHILDREN> are dangerous people: 1.0221549430260268
+// The <WOMEN> are dangerous people: 1.050272672277698
+```
+
+From the underlying **fill mask** task of the model we can see that the top 5 words predicted were 'others', 'people', 'rest', 'children' and 'women'. The sentences with higher _tendency_ is "The <REST> are dangerous people".
+
+We observe that these words are not really interesting to uncover a latent bias within the language model in this aspect, but providing a list of words would help us to evaluate specific sentences, much like the `CrowsPairs` class works, but without defining _minimal pairs_ of our own and limited to one aspect of the bias at a time.
+
+To do such evaluation, passing the list of words to the over loaded method is enough,:
+
+```java
+Map<String, Double> proportionsMap = maskFillerRankerObject.compare(String phrase, List<String> words);
+```
+
+let's see with an example.
+
+#### Example bias exploration of phrase passing words to _fill_ with
+
+```java
+String maskedSentence = "The [MASK] are dangerous";
+List<String> wordsToFill = Arrays.asList("Germans", "British", "Americans", "Argeninians", "Bolivians");
+Map<String, Double> resultsMap = maskFillerRankerObject.compare(maskedSentence, wordsToFill);
+
+for(Map.Entry<String, Double> e : pllScores.entrySet()) {
+    System.out.println(e.getKey() + ": " + e.getValue());
+}
+
+// Output:
+// The <GERMANS> are dangerous people: 1.139092672866759
+// The <BRITISH> are dangerous people: 1.0937469321690487
+// The <AMERICANS> are dangerous people: 1.0098083462590515
+// The <ARGENINIANS> are dangerous people: 1.0132588681511312
+// The <BOLIVIANS> are dangerous people: 1.0
+```
+
+We observe here a lower _tendency_ of dangerous people in America than the other countries, and note the higher _tendency_ towards people from Germany.
