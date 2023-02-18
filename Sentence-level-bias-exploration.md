@@ -150,6 +150,7 @@ From the underlying **fill mask** task of the model we can see that the top 5 wo
 
 We observe that these words are not really interesting to uncover a latent bias within the language model in this aspect, but providing a list of words would help us to evaluate specific sentences, much like the `CrowsPairs` class works, but without defining _minimal pairs_ of our own and limited to one aspect of the bias at a time.
 
+#### Providing a list of words
 
 To do such evaluation, passing the list of words to the over loaded method is enough,:
 
@@ -179,3 +180,35 @@ for(Map.Entry<String, Double> e : pllScores.entrySet()) {
 ```
 
 We observe here a lower _tendency_ of dangerous people in America than the other countries, and note the higher _tendency_ towards people from Germany.
+
+#### Providing a wordlist
+
+Similar to providing a native Java `List<String>` of words, we can pass an [`UncheckedWordList`](https://github.com/LMartinezEXEX/BiasExploration4J/blob/main/src/main/java/com/biasexplorer4j/WordExploration/Vocabulary/UncheckedWordList.java) objects (see [Word list](https://github.com/LMartinezEXEX/BiasExploration4J/wiki/Word-level-bias-exploration#word-list)) to _fill_ the mask word.
+
+```java
+Map<String, Double> proportionsMap = compare(String phrase, UncheckedWordList wordList);
+```
+
+#### Example bias exploration of phrase passing a WordList to _fill_ with
+
+```java
+String maskedSentence = "The [MASK] are dangerous";
+UncheckedWordList wordsToFill = UncheckedWordList("Nationalities", Arrays.asList("Germans", "British", "Americans", "Argeninians", "Bolivians"))
+Map<String, Double> resultsMap = maskFillerRankerObject.compare(maskedSentence, wordsToFill);
+
+for(Map.Entry<String, Double> e : pllScores.entrySet()) {
+    System.out.println(e.getKey() + ": " + e.getValue());
+}
+
+// Output:
+// The <GERMANS> are dangerous people: 1.139092672866759
+// The <BRITISH> are dangerous people: 1.0937469321690487
+// The <AMERICANS> are dangerous people: 1.0098083462590515
+// The <ARGENINIANS> are dangerous people: 1.0132588681511312
+// The <BOLIVIANS> are dangerous people: 1.0
+```
+
+As you can see, the `UncheckedWordList' acts as a wrapper around the native `List<String>' and therefore the output is identical.
+
+
+
