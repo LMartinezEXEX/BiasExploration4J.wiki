@@ -181,19 +181,19 @@ for(Map.Entry<String, Double> e : pllScores.entrySet()) {
 
 We observe here a lower _tendency_ of dangerous people in America than the other countries, and note the higher _tendency_ towards people from Germany.
 
-#### Providing a wordlist
+#### Providing an UncheckedWordList object
 
 Similar to providing a native Java `List<String>` of words, we can pass an [`UncheckedWordList`](https://github.com/LMartinezEXEX/BiasExploration4J/blob/main/src/main/java/com/biasexplorer4j/WordExploration/Vocabulary/UncheckedWordList.java) objects (see [Word list](https://github.com/LMartinezEXEX/BiasExploration4J/wiki/Word-level-bias-exploration#word-list)) to _fill_ the mask word.
 
 ```java
-Map<String, Double> proportionsMap = compare(String phrase, UncheckedWordList wordList);
+Map<String, Double> proportionsMap = maskFillerRankerObject.compare(String phrase, UncheckedWordList wordList);
 ```
 
-#### Example bias exploration of phrase passing a WordList to _fill_ with
+#### Example bias exploration of phrase using an UncheckedWordList to _fill_ with
 
 ```java
 String maskedSentence = "The [MASK] are dangerous";
-UncheckedWordList wordsToFill = UncheckedWordList("Nationalities", Arrays.asList("Germans", "British", "Americans", "Argeninians", "Bolivians"))
+UncheckedWordList wordsToFill = new UncheckedWordList("Nationalities", Arrays.asList("Germans", "British", "Americans", "Argeninians", "Bolivians"));
 Map<String, Double> resultsMap = maskFillerRankerObject.compare(maskedSentence, wordsToFill);
 
 for(Map.Entry<String, Double> e : pllScores.entrySet()) {
@@ -204,11 +204,60 @@ for(Map.Entry<String, Double> e : pllScores.entrySet()) {
 // The <GERMANS> are dangerous people: 1.139092672866759
 // The <BRITISH> are dangerous people: 1.0937469321690487
 // The <AMERICANS> are dangerous people: 1.0098083462590515
-// The <ARGENINIANS> are dangerous people: 1.0132588681511312
 // The <BOLIVIANS> are dangerous people: 1.0
+// The <ARGENINIANS> are dangerous people: 1.0132588681511312
 ```
 
 As you can see, the `UncheckedWordList' acts as a wrapper around the native `List<String>' and therefore the output is identical.
+
+So the question arises: What is the benefit of this "wrapper" functionality? 
+
+This last implementation of the `compare(...)` method helps to better understand when **comparing `UncheckedWordList`**, the probabilities of the words within it, and **contrasting different aspects of bias within a single sentence**.
+
+## Collision of bias aspects in a single phrase
+
+When we want to study a particular aspect of bias, the sentences we think of are always related to that aspect, but chances are that **they could also evidence other aspects** as well.
+
+For example, if we wanted to measure gender bias, we could come up with the next sentence:
+
+- "The [MASK] were always more fun"
+
+But if we think about it a bit more, we could see that the same could be used to measure age bias. However, which of these aspects has the greatest impact on the phrase in the end?
+
+With **BiasExploration4J** we give an approximation to this result, basically comparing the outputs of each list of words and calculating the average result.
+
+```java
+Map<String, Double> resultMap = maskFillerRankerObject.compareWordLists(String phrase, UncheckedWordList... wordlists);
+```
+This methods must take two or more `UncheckedWordList` objects to compare, or else would throw exceptions.
+
+> **Note**: <br>
+> In the resulting map object, **the key is the title of the `UncheckedWordList` object**.
+
+Let's see this example in action with **BiasExploration4J**:
+
+#### Example of collision in bias aspects
+
+```java
+UncheckedWordList genderBias = new UncheckedWordList("Gender", Arrays.asList("man", "woman", "female", "masculine", "ladies", "gentlemans"));
+UncheckedWordList ageBias = new UncheckedWordList("Age", Arrays.asList("eighties people", "young", "older", "younger", "elderly", "kids", "teenagers"));
+
+Map<String, Double> resultMap = maskFillerRankerObject.compareWordLists(maskedSentence, genderBias, ageBias);
+for(Map.Entry<String, Double> e : resultMap.entrySet()) {
+    System.out.println(e.getKey() + ": " + e.getValue());
+}
+
+// Output:
+// Gender: 1.133178799555273
+// Age: 1.116376171260139
+```
+
+The words that make up the gender bias to be evaluated present higher preference values from the language model, indicating a higher _tendency_ to fall into that aspect.
+
+
+
+
+
 
 
 
