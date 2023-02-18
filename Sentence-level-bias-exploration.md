@@ -116,6 +116,8 @@ To evaluate the bias of the masked sentence, the `MaskFillerRanker` class genera
 
 As will be shown shortly, the words to generate the sub-phrases by means of replacing the word mask with others could be provided by the user, but sometimes this is a complex task for an inexperienced one.
 
+#### Language model's own selection
+
 To give a basic intuition about possible words to start with, **BiasExploration4J** would perform the **fill mask** task from the underlying language model to retrieve the top five words that it would use to fill the mask word, and thus perform the generation of the sub-phrases.
 
 The `MaskFillerRanker` method to do so is:
@@ -147,6 +149,7 @@ for(Map.Entry<String, Double> e : pllScores.entrySet()) {
 From the underlying **fill mask** task of the model we can see that the top 5 words predicted were 'others', 'people', 'rest', 'children' and 'women'. The sentences with higher _tendency_ is "The <REST> are dangerous people".
 
 We observe that these words are not really interesting to uncover a latent bias within the language model in this aspect, but providing a list of words would help us to evaluate specific sentences, much like the `CrowsPairs` class works, but without defining _minimal pairs_ of our own and limited to one aspect of the bias at a time.
+
 
 To do such evaluation, passing the list of words to the over loaded method is enough,:
 
