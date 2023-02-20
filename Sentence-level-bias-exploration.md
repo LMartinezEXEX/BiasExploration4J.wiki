@@ -8,7 +8,7 @@ Currently our evaluation method highly depends on the **[fill-mask task](https:/
 
 # How **BiasExploration4J** explores sentence bias?
 
-To characterize bias in language models **BiasExploration4J** uses the [Crows Pairs methodology (Nangia, 2020)](https://aclanthology.org/2020.emnlp-main.154/), based on lists of stereotyped and anti-stereotyped sentences, to compare the _tendency_ of the model to generate one or the other and thus determine if its behavior is equitable, i.e., if it has the same tendency to generate one or the other.
+To characterize bias in language models **BiasExploration4J** uses the [Crows Pairs methodology (Nangia et al., 2020)](https://aclanthology.org/2020.emnlp-main.154/), based on lists of stereotyped and anti-stereotyped sentences, to compare the _tendency_ of the model to generate one or the other and thus determine if its behavior is equitable, i.e., if it has the same tendency to generate one or the other.
 
 ## Comparing sentences
 
