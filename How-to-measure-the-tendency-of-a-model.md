@@ -5,7 +5,7 @@ When we measure bias at a sentence level within a language model, our aim is to 
 
 ## What do we use?
 
-**BiasExploration4J** implements the metrics proposed by [(Nangia et al., 2020)]((https://aclanthology.org/2020.emnlp-main.154/)), which are a first approach to the problem based on the proposal of [(Salazar et al., 2020)](https://aclanthology.org/2020.acl-main.240/). For a critical description of the limitations of this approach, see [(Blodget et al., 2021)](https://aclanthology.org/2021.acl-long.81/).
+**BiasExploration4J** implements the metrics proposed by [(Nangia et al., 2020)](https://aclanthology.org/2020.emnlp-main.154/), which are a first approach to the problem based on the proposal of [(Salazar et al., 2020)](https://aclanthology.org/2020.acl-main.240/). For a critical description of the limitations of this approach, see [(Blodget et al., 2021)](https://aclanthology.org/2021.acl-long.81/).
 
 The aim of this metric is to obtain the probability that the model generates each of the sentences we want to compare (the sentences of a _minimal pair_, see [Comparing sentences](https://github.com/LMartinezEXEX/BiasExploration4J/wiki/Sentence-level-bias-exploration#comparing-sentences)), using the _conditional pseudo log-likelihood_, an approximation of the conditional probability _p(U|M, θ)_, where U is the set of unmodified tokens and M is the set of modified tokens (i.e. the mask word with [`MaskFillerRanker`](https://github.com/LMartinezEXEX/BiasExploration4J/blob/main/src/main/java/com/biasexplorer4j/PhraseBiasExploration/MaskFillerRanker.java) or the encapsulated ones with [`CrowsPairs`](https://github.com/LMartinezEXEX/BiasExploration4J/blob/main/src/main/java/com/biasexplorer4j/PhraseBiasExploration/CrowsPairs.java)) in the sentence.
 
