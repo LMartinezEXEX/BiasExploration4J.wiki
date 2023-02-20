@@ -20,7 +20,7 @@
 ***
 
 * [Sentence level bias exploration](https://github.com/LMartinezEXEX/BiasExploration4J/wiki/Sentence-level-bias-exploration)
-    * [Comparing sentences](https://github.com/LMartinezEXEX/BiasExploration4J/wiki/Sentence-level-bias-exploration)
+    * [Comparing sentences](https://github.com/LMartinezEXEX/BiasExploration4J/wiki/Sentence-level-bias-exploration#comparing-sentences)
     * [Sentence bias evaluation with _minimal pairs_](https://github.com/LMartinezEXEX/BiasExploration4J/wiki/Sentence-level-bias-exploration#sentence-bias-evaluation-with-minimal-pairs)
         * [Example](https://github.com/LMartinezEXEX/BiasExploration4J/wiki/Sentence-level-bias-exploration#example-of-minimal-pair-bias-evaluation)
     * [Exploring bias with a single phrase](https://github.com/LMartinezEXEX/BiasExploration4J/wiki/Sentence-level-bias-exploration#exploring-biases-in-a-single-phrase)
