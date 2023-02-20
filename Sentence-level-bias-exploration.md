@@ -2,7 +2,7 @@ As with [Word level bias exploration](https://github.com/LMartinezEXEX/BiasExplo
 
 The approach to measure bias at this level is something **relatively new in the NLP area**, thus the big friction and lack of agreement between different experts in how to **effectively define a metric**, having in mind that said metric should be well prepared for the chaotic real world where ,for example, sentence building is differs between countries and languages. 
 
-In this section, we will learn how to evaluate sentence bias (within a language model) with **BiasExploration4J**, though a reading to [TODO: metric page] is highly recommended to understand how the outputs of the classes presented are calculated.
+In this section, we will learn how to evaluate sentence bias (within a language model) with **BiasExploration4J**, although it is highly recommended that you read our page on [How to measure the _tendency_ of a model?](https://github.com/LMartinezEXEX/BiasExploration4J/wiki/How-to-measure-the-tendency-of-a-model) to understand how the outputs of the classes presented are calculated.
 
 Currently our evaluation method highly depends on the **[fill-mask task](https://huggingface.co/tasks/fill-mask#:~:text=Masked%20language%20modeling%20is%20the,the%20model%20is%20trained%20in.)**, something to keep in mind when wanting to explore other models from the [BERT](https://aclanthology.org/N19-1423/) (or BERT-based) used in **BiasExploration4J** default.
 
